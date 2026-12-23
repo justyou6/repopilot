@@ -81,6 +81,8 @@ RepoPilot Triage Agent（OpenAI Agents SDK，DeepSeek Chat Completions）
 - 本机 Docker Desktop 未运行，`Dockerfile` 与 `docker-compose.yml` 已提供但**没有实际构建验证**。
 - 网页/API 没有登录鉴权，仅适合本地演示，不应直接暴露到公网；`.env` 含 API Key 必须保密。
 
+更详细的错误样本分析见 [`docs/error_analysis.md`](docs/error_analysis.md)，部署后的分阶段学习计划见 [`docs/learning_plan.md`](docs/learning_plan.md)。
+
 ## 评测结果（真实运行，2026-12-23 UTC）
 
 设置：同一模型 `deepseek-flash`、thinking disabled、temperature=0、并发 4；测试集按类别分层抽样 60 条（20 bug / 20 feature / 20 question），随机种子 42。
