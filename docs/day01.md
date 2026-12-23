@@ -2,6 +2,7 @@
 
 > 日期：2026-12-22　｜　目标：不依赖 Agents SDK，先真正理解工具调用是怎么跑起来的。
 >
+> 已提交到仓库：https://github.com/justyou6/repopilot/blob/main/docs/day01.md
 
 ## 今日目标
 

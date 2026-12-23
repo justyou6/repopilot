@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RepoPilot · 开源 Issue 智能分诊 Agent</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --ink: #172033;
+      --muted: #61708a;
+      --line: #dce5f0;
+      --card: #ffffff;
+      --navy: #17345c;
+      --blue: #2563eb;
+      --blue-soft: #e8f0ff;
+      --green: #157a55;
+      --green-soft: #e4f6ee;
+      --amber: #8a5b08;
+      --amber-soft: #fff4d6;
+      --red: #a52222;
+      --red-soft: #feecec;
+      --violet: #5a45b8;
+      --violet-soft: #efeaff;
+      --shadow: 0 12px 32px rgba(23, 52, 92, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 420px at 8% -8%, #dce9ff 0, rgba(220, 233, 255, 0) 70%),
+        radial-gradient(800px 420px at 100% 0%, #e3f7f1 0, rgba(227, 247, 241, 0) 70%),
+        var(--bg);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 28px 22px 56px; }
+    header.top { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo { width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(135deg, #17345c, #2563eb); color: white; display: grid; place-items: center; font-weight: 800; font-size: 21px; letter-spacing: -1px; box-shadow: 0 8px 18px rgba(37, 99, 235, .25); }
+    .brand h1 { margin: 0; font-size: 25px; letter-spacing: -.3px; line-height: 1.2; }
+    .brand small { color: var(--muted); display: block; font-weight: 500; margin-top: 2px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.78); font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #8da0b9; display: inline-block; }
+    .dot.ok { background: #1ea672; box-shadow: 0 0 0 4px rgba(30, 166, 114, .12); }
+    .hero { background: linear-gradient(135deg, #17345c, #2053a3 56%, #2378b8); color: #fff; border-radius: 20px; padding: 24px 28px; box-shadow: var(--shadow); display: flex; justify-content: space-between; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .hero h2 { margin: 0 0 4px; font-size: 21px; }
+    .hero p { margin: 0; opacity: .88; max-width: 730px; font-size: 14px; }
+    .hero .stats { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12.5px; opacity: .9; }
+    .hero .stats b { display: block; font-size: 19px; letter-spacing: -.2px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 18px; margin-top: 18px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 3px 14px rgba(23, 52, 92, .035); }
+    .card h3 { margin: 0 0 3px; font-size: 17px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    label.field { display: block; font-size: 12.5px; font-weight: 700; color: #41536e; margin: 12px 0 5px; letter-spacing: .01em; }
+    select, input[type="text"], textarea { width: 100%; border: 1px solid #cfdbea; background: #fbfdff; border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; font-size: 14px; outline: none; transition: border .15s, box-shadow .15s; }
+    select:focus, input:focus, textarea:focus { border-color: #6997ee; box-shadow: 0 0 0 3px rgba(37, 99, 235, .1); background: #fff; }
+    textarea { resize: vertical; min-height: 210px; line-height: 1.55; font-family: "Cascadia Code", Consolas, "Microsoft YaHei", monospace; font-size: 12.8px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row-between { justify-content: space-between; }
+    .btn { border: 0; cursor: pointer; border-radius: 10px; padding: 10px 17px; font: inherit; font-size: 14px; font-weight: 700; transition: transform .1s, opacity .15s; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { color: white; background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 8px 18px rgba(37, 99, 235, .22); }
+    .btn-ghost { color: #345173; background: #edf3fb; border: 1px solid #d9e4f2; }
+    .examples { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .example-chip { border: 1px solid #d7e3f2; background: #f7faff; color: #2c4b72; border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+    .example-chip:hover { background: var(--blue-soft); border-color: #a8c4f4; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .status { font-size: 13px; color: #36577e; background: #eef6ff; border: 1px solid #d4e5fb; border-radius: 10px; padding: 9px 12px; margin-top: 14px; min-height: 20px; display: none; }
+    .status.show { display: block; }
+    .status.busy { background: #fff8e6; border-color: #f0d896; color: #765510; }
+    .status.err { background: var(--red-soft); border-color: #f3bbbb; color: var(--red); }
+    .placeholder { color: var(--muted); font-size: 13.5px; border: 1px dashed #c8d6e8; border-radius: 12px; background: #fafcff; padding: 28px 18px; text-align: center; }
+    .result-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 6px 13px; font-size: 15px; font-weight: 800; letter-spacing: .01em; }
+    .badge.bug { background: var(--red-soft); color: var(--red); }
+    .badge.feature { background: var(--green-soft); color: var(--green); }
+    .badge.question { background: var(--violet-soft); color: var(--violet); }
+    .conf { flex: 1; min-width: 140px; }
+    .conf-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .bar { height: 7px; background: #eaf1fa; border-radius: 10px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #2563eb, #1aa879); border-radius: 10px; }
+    .metric-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin: 8px 0 12px; }
+    .metric-row span { background: #f5f8fd; border: 1px solid #e2ebf5; padding: 4px 8px; border-radius: 7px; }
+    .section { margin-top: 14px; }
+    .section h4 { margin: 0 0 5px; font-size: 12.5px; color: #365274; letter-spacing: .02em; text-transform: uppercase; }
+    .section p { margin: 0; font-size: 13.5px; }
+    .reply { background: #f7faff; border: 1px solid #d9e7fa; border-radius: 11px; padding: 12px 13px; white-space: pre-wrap; font-size: 13.5px; }
+    .evidence-list, .tool-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .ev { border: 1px solid #dce7f3; border-radius: 10px; padding: 9px 11px; background: #fcfdff; }
+    .ev-top { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .ev-title { font-size: 13px; font-weight: 650; margin-top: 2px; }
+    .ev-snip { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .lbl { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .01em; }
+    .lbl.bug { background: var(--red-soft); color: var(--red); }
+    .lbl.feature { background: var(--green-soft); color: var(--green); }
+    .lbl.question { background: var(--violet-soft); color: var(--violet); }
+    .tool-list li { font-size: 12.5px; color: #476080; border-bottom: 1px dashed #e0e9f3; padding-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
+    .tool-list code { font-family: "Cascadia Code", Consolas, monospace; color: #1d3f6e; font-size: 12px; }
+    .eval-wrap { margin-top: 18px; }
+    .eval-flex { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; margin-bottom: 10px; }
+    .eval-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .eval-wrap th { text-align: right; padding: 7px 9px; color: #526780; border-bottom: 1px solid var(--line); font-size: 11.5px; white-space: nowrap; }
+    .eval-wrap th:first-child, .eval-wrap td:first-child { text-align: left; }
+    .eval-wrap td { text-align: right; border-bottom: 1px solid #edf2f8; padding: 8px 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .eval-wrap td:first-child { font-weight: 650; color: #2a4466; }
+    .eval-wrap tr:last-child td { border-bottom: 0; }
+    .eval-wrap .best { color: #126846; background: #effaf4; border-radius: 5px; padding: 1px 5px; font-weight: 700; }
+    .eval-note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .muted-small { font-size: 11.5px; color: var(--muted); }
+    footer { margin-top: 22px; color: #6b7c93; font-size: 12px; text-align: center; }
+    a { color: #2563eb; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } .hero { padding: 20px; } .wrap { padding: 18px 13px 36px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">RP</div>
+      <div>
+        <h1>RepoPilot <span class="pill" style="font-size:11px;vertical-align:3px">MVP · LOCAL</span></h1>
+        <small>开源 Issue 智能分诊与知识库 Agent</small>
+      </div>
+    </div>
+    <div class="row">
+      <span class="pill"><span id="healthDot" class="dot"></span><span id="healthText">检查服务中…</span></span>
+      <span class="pill" id="modelPill">model: …</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>把新 Issue 交给 Agent，先让它去找证据。</h2>
+      <p>输入一个 Issue，Agent 会调用检索工具查看相似的历史 Issue、对照标签定义，再给出标签建议、理由、缺失信息、回复草稿和可核对的证据。只读，不会自动评论或打标。</p>
+    </div>
+    <div class="stats">
+      <div><b id="trainCount">—</b>train 历史 Issue</div>
+      <div><b id="testCount">—</b>test 评测 Issue</div>
+      <div><b>3</b>bug / feature / question</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>① 输入新的 GitHub Issue</h3>
+      <p class="sub">可以直接从下面选一个真实样例，也可以粘贴或自己写。</p>
+
+      <label class="field" for="repo">仓库</label>
+      <select id="repo">
+        <option value="facebook/react">facebook/react</option>
+        <option value="tensorflow/tensorflow">tensorflow/tensorflow</option>
+        <option value="microsoft/vscode">microsoft/vscode</option>
+        <option value="bitcoin/bitcoin">bitcoin/bitcoin</option>
+        <option value="opencv/opencv">opencv/opencv</option>
+      </select>
+
+      <div class="row-between row" style="margin-top:8px">
+        <span class="muted-small">真实样例（来自 NLBSE'24 测试集，标签不显示）：</span>
+      </div>
+      <div class="examples" id="examples"><span class="muted-small">加载样例中…</span></div>
+
+      <label class="field" for="title">Issue 标题</label>
+      <input type="text" id="title" maxlength="500" placeholder="例如：App crashes with NullPointerException when exporting">
+
+      <label class="field" for="body">Issue 正文</label>
+      <textarea id="body" maxlength="20000" placeholder="粘贴 Issue 的正文（复现步骤、报错日志、期望行为……）"></textarea>
+
+      <div class="row-between row" style="margin-top:14px">
+        <button class="btn btn-primary" id="runBtn" type="button">开始分诊 →</button>
+        <span class="hint" id="charHint"></span>
+      </div>
+      <div id="status" class="status" role="status"></div>
+    </section>
+
+    <section class="card" id="resultCard">
+      <h3>② Agent 分诊结果</h3>
+      <p class="sub">结构化输出 + 工具调用 + 证据引用</p>
+      <div id="resultPlaceholder" class="placeholder">还没有结果。<br>填写左侧内容后点击「开始分诊」。</div>
+      <div id="result" style="display:none"></div>
+    </section>
+  </div>
+
+  <section class="card eval-wrap" id="evalCard">
+    <div class="eval-flex">
+      <div>
+        <h3 style="margin-bottom:3px">③ 快速评测结果</h3>
+        <p class="sub" style="margin-bottom:0">同一批测试 Issue、同一个模型，对比 zero-shot、RAG 固定流程和 RepoPilot Agent。</p>
+      </div>
+      <span class="pill" id="evalMeta">评测数据加载中…</span>
+    </div>
+    <div id="evalBody" class="muted-small">正在加载评测结果…</div>
+    <div class="eval-note" id="evalNote"></div>
+  </section>
+
+  <footer>
+    RepoPilot MVP · 只读 Research Assistant · 不自动评论 / 打标 / 关闭 Issue · 输出需要人工审核 · 数据集：NLBSE'24 Issue Report Classification
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const LABEL_META = {
+  bug: {name: 'bug · 缺陷', cls: 'bug'},
+  feature: {name: 'feature · 功能请求', cls: 'feature'},
+  question: {name: 'question · 使用提问', cls: 'question'}
+};
+let examples = [];
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function pct(v) { return (Number(v) * 100).toFixed(1) + '%'; }
+function setStatus(text, cls = '') {
+  const el = $('status');
+  el.className = 'status' + (text ? ' show ' + cls : '');
+  el.textContent = text || '';
+}
+function updateChars() {
+  const n = $('title').value.length + $('body').value.length;
+  $('charHint').textContent = n ? `${n.toLocaleString()} 字符` : '';
+}
+
+async function loadHealth() {
+  try {
+    const r = await fetch('/api/health');
+    const d = await r.json();
+    $('healthDot').className = 'dot ok';
+    $('healthText').textContent = d.api_key_configured ? 'API 已配置 · 服务正常' : 'API Key 未配置';
+    $('modelPill').textContent = 'model: ' + d.model;
+    if (d.dataset && d.dataset.train) {
+      $('trainCount').textContent = d.dataset.train.count.toLocaleString();
+      $('testCount').textContent = d.dataset.test.count.toLocaleString();
+    }
+  } catch (e) {
+    $('healthText').textContent = '服务不可用';
+    $('healthDot').className = 'dot';
+  }
+}
+
+async function loadExamples() {
+  try {
+    const r = await fetch('/api/examples');
+    const d = await r.json();
+    examples = d.examples || [];
+    const box = $('examples');
+    box.innerHTML = '';
+    if (!examples.length) { box.innerHTML = '<span class="muted-small">没有样例</span>'; return; }
+    examples.forEach((ex, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'example-chip';
+      b.textContent = `[${ex.repo.split('/').pop()}] ${ex.title.slice(0, 34)}${ex.title.length > 34 ? '…' : ''}`;
+      b.title = ex.repo + ' · ' + ex.title;
+      b.addEventListener('click', () => fillExample(i));
+      box.appendChild(b);
+    });
+  } catch (e) { $('examples').innerHTML = '<span class="muted-small">样例加载失败</span>'; }
+}
+function fillExample(i) {
+  const ex = examples[i]; if (!ex) return;
+  const sel = $('repo');
+  if (![...sel.options].some(o => o.value === ex.repo)) {
+    const o = document.createElement('option'); o.value = ex.repo; o.textContent = ex.repo; sel.appendChild(o);
+  }
+  sel.value = ex.repo;
+  $('title').value = ex.title;
+  $('body').value = ex.body;
+  updateChars();
+}
+function showPlaceholder(){ $('resultPlaceholder').style.display='block'; $('result').style.display='none'; }
+function renderResult(data) {
+  const d = data.decision || {};
+  const meta = LABEL_META[d.label] || {name: d.label, cls: ''};
+  const conf = Math.max(0, Math.min(1, Number(d.confidence) || 0));
+  const u = data.usage || {};
+  const evidence = (data.evidence || []).map(ev => `
+    <li class="ev">
+      <div class="ev-top"><span class="lbl ${esc(ev.label)}">${esc(ev.label)}</span><span>${esc(ev.issue_id)}</span><span>· ${esc(ev.repo)}</span><span>· 相似度 ${Number(ev.score).toFixed(2)}</span></div>
+      <div class="ev-title">${esc(ev.title)}</div>
+      <div class="ev-snip">${esc(ev.snippet)}</div>
+    </li>`).join('');
+  const tools = (data.tool_calls || []).map(tc => `
+    <li><code>${esc(tc.tool)}</code><span>${tc.result_count} 条结果${tc.top_ids && tc.top_ids.length ? ' · ' + esc(tc.top_ids.slice(0,3).join(', ')) : ''}</span></li>`).join('');
+  const missing = (d.missing_info || []).length ? `<div class="section"><h4>可能需要补充的信息</h4><ul style="margin:0;padding-left:18px;font-size:13px">${d.missing_info.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  $('result').innerHTML = `
+    <div class="result-head">
+      <span class="badge ${meta.cls}">${meta.name}</span>
+      <div class="conf"><div class="conf-head"><span>置信度</span><span>${Math.round(conf*100)}%</span></div><div class="bar"><span style="width:${Math.round(conf*100)}%"></span></div></div>
+    </div>
+    <div class="metric-row">
+      <span>耗时 ${Number(data.latency_ms).toFixed(0)} ms</span><span>模型请求 ${u.requests ?? '—'} 次</span><span>输入 ${u.input_tokens ?? '—'} / 输出 ${u.output_tokens ?? '—'} tokens</span><span>${esc(data.model)}</span>
+    </div>
+    ${(data.security_flags || []).length ? `<div class="status err show" style="margin-top:0">安全提示：检测到疑似可疑模式 ${esc(data.security_flags.join(', '))}（文本仅作为数据处理）</div>` : ''}
+    <div class="section"><h4>判断理由</h4><p>${esc(d.reason)}</p></div>
+    ${missing}
+    <div class="section"><h4>建议回复草稿 · 需人工审核，未发布</h4><div class="reply">${esc(d.suggested_reply || '（无草稿）')}</div></div>
+    <div class="section"><h4>工具证据</h4>${evidence ? `<ul class="evidence-list">${evidence}</ul>` : '<p class="muted-small">本次未返回证据条目。</p>'}</div>
+    <div class="section"><h4>Agent 工具调用轨迹</h4>${tools ? `<ul class="tool-list">${tools}</ul>` : '<p class="muted-small">暂无工具记录。</p>'}</div>
+    <p class="muted-small" style="margin-top:12px">${esc(data.note || '')}</p>`;
+  $('resultPlaceholder').style.display = 'none';
+  $('result').style.display = 'block';
+}
+
+async function runTriage() {
+  const title = $('title').value.trim();
+  if (!title) { setStatus('请先填写 Issue 标题', 'err'); return; }
+  const payload = {repo: $('repo').value, title, body: $('body').value};
+  $('runBtn').disabled = true;
+  setStatus('正在分析：检索相似历史 Issue → 读取标签规则 → 生成结构化结果……', 'busy');
+  showPlaceholder();
+  try {
+    const res = await fetch('/api/triage/stream', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    if (!res.ok) {
+      let detail = await res.text();
+      try { detail = (JSON.parse(detail).detail || detail); } catch(e) {}
+      throw new Error(detail || ('HTTP ' + res.status));
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buffer = '';
+    let gotResult = false;
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buffer += dec.decode(value, {stream: true});
+      let sep;
+      while ((sep = buffer.indexOf('\n\n')) >= 0) {
+        const raw = buffer.slice(0, sep); buffer = buffer.slice(sep + 2);
+        let event = 'message', dataLine = '';
+        raw.split('\n').forEach(line => {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+        });
+        if (!dataLine) continue;
+        let d; try { d = JSON.parse(dataLine); } catch(e) { continue; }
+        if (event === 'status') setStatus(d.message || '处理中…', 'busy');
+        else if (event === 'error') throw new Error(d.message || 'Unknown error');
+        else if (event === 'result') { renderResult(d); gotResult = true; setStatus(`完成：${String(d.decision?.label || '').toUpperCase()} · ${Math.round(d.latency_ms)} ms · ${d.usage?.requests ?? '?'} 次模型请求`, 'ok'); }
+      }
+    }
+    if (!gotResult) throw new Error('流结束但没有收到结果');
+  } catch (e) {
+    setStatus('分诊失败：' + e.message, 'err');
+  } finally { $('runBtn').disabled = false; }
+}
+
+async function loadEval() {
+  try {
+    const r = await fetch('/api/eval-summary');
+    const d = await r.json();
+    if (!d.available) { $('evalBody').innerHTML = '<div class="placeholder">还没有评测结果。运行 <code>scripts/run_eval.py</code> 后刷新。</div>'; $('evalMeta').textContent = '暂无评测'; return; }
+    const order = ['zero_shot', 'rag_baseline', 'agent'];
+    const names = {zero_shot:'zero-shot 单次分类', rag_baseline:'RAG 固定流程（Top-3 历史 Issue）', agent:'RepoPilot Agent（工具调用）'};
+    let best = -1; const methods = d.methods || {};
+    for (const k of order) if (methods[k] && methods[k].metrics.accuracy > best) best = methods[k].metrics.accuracy;
+    const rows = order.filter(k => methods[k]).map(k => {
+      const m = methods[k].metrics;
+      const bestCls = m.accuracy === best ? ' class="best"' : '';
+      return `<tr><td>${esc(names[k] || k)}</td><td${bestCls}>${pct(m.accuracy)}</td><td>${Number(m.macro_f1).toFixed(3)}</td><td>${Number(m.avg_latency_ms).toFixed(0)}</td><td>${Number(m.p95_latency_ms).toFixed(0)}</td><td>${Number(m.avg_input_tokens).toFixed(0)}</td><td>${m.errors}</td></tr>`;
+    }).join('');
+    $('evalBody').innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>方法</th><th>Accuracy</th><th>Macro-F1</th><th>平均延迟 ms</th><th>P95 ms</th><th>平均输入 tokens</th><th>失败</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    $('evalMeta').textContent = `N=${d.sample} · seed ${d.seed} · ${d.model}`;
+    $('evalNote').textContent = `测试集：NLBSE'24（真实 GitHub Issue，5 个仓库 × 300 条，按 bug / feature / question 分层抽样）。生成时间：${d.generated_at || '—'}。延迟为本次并发评测环境下的墙钟时间，仅作快速对比，不代表生产 SLA。`;
+  } catch (e) { $('evalBody').textContent = '评测结果加载失败：' + e.message; }
+}
+
+$('runBtn').addEventListener('click', runTriage);
+$('title').addEventListener('input', updateChars);
+$('body').addEventListener('input', updateChars);
+loadHealth(); loadExamples(); loadEval();
+</script>
+</body>
+</html>

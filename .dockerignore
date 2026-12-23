@@ -1,0 +1,10 @@
+.venv
+.env
+.git
+.pytest_cache
+__pycache__
+**/__pycache__
+data/eval_run.log
+data/eval_*.json
+notes
+experiments
